@@ -321,7 +321,12 @@ export default function PayPeriodSection({ initialPeriod, initialStats, initialD
       <BankedHoursCard
         currentPayPeriodStart={period.start}
         payPeriodHours={closedPeriodMinutes / 60}
-        onBankDataChange={() => handlePeriodChange(period)}
+        onBankDataChange={() => {
+          // handlePeriodChange(period) keeps the same period reference, so the banked-hours
+          // effect wouldn't re-run on its own. Bump the key to re-fetch the period's net adjustment.
+          setBankRefreshKey((prev) => prev + 1);
+          handlePeriodChange(period);
+        }}
         refreshKey={bankRefreshKey}
       />
 
